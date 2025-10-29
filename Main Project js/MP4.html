@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Slider Carousel</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #222;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .slider {
+            position: relative;
+            max-width: 900px;
+            width: 90%;
+        }
+
+        .slides img {
+            width: 100%;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .slides img.active {
+            display: block;
+        }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            color: white;
+            font-size: 30px;
+            padding: 8px 15px;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .prev {
+            left: 10px;
+        }
+
+        .next {
+            right: 10px;
+        }
+
+        .thumbnails {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .thumbnails img {
+            width: 80px;
+            height: 50px;
+            border-radius: 6px;
+            cursor: pointer;
+            opacity: 0..6;
+        }
+
+        .thumbnails img.active {
+            opacity: 1;
+            border: 2px solid #3498db;
+        }
+
+        @media(max-width:600px) {
+            .thumbnails img {
+                width: 50px;
+                height: 35px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slider">
+        <div class="slides">
+            <img src="77.jpg" class="active">
+            <img src="2.webp">
+            <img src="77.jpg">
+            <img src="2.webp">
+        </div>
+
+        <button class="nav-btn prev">&#10094;</button>
+        <button class="nav-btn next">&#10095;</button>
+
+        <div class="thumbnails">
+            <img src="77.jpg" class="active" onclick="showSlide(0)">
+            <img src="2.webp" onclick="showSlide(1)">
+            <img src="77.jpg" onclick="showSlide(2)">
+            <img src="2.webp" onclick="showSlide(3)">
+        </div>
+    </div>
+
+    <script>
+        let slideIndex = 0;
+        let slides = document.querySelectorAll(".slides img");
+        let thumbs = document.querySelectorAll(".thumbnails img");
+
+        function showSlide(n) {
+            slides.forEach((img, i) => img.classList.toggle("active", i === n));
+            thumbs.forEach((t, i) => t.classList.toggle("active", i === n));
+            slideIndex = n;
+        }
+
+        document.querySelector(".next").onclick = () => showSlide((slideIndex + 1) % slides.length);
+        document.querySelector(".prev").onclick = () => showSlide((slideIndex - 1 + slides.length) % slides.length);
+
+        // Auto slide
+        setInterval(() => showSlide((slideIndex + 1) % slides.length), 4000);
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance Management System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            background: #8c99ab;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #adc8e4;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        input,
+        select {
+            flex: 1;
+        }
+
+        button {
+            background: #878f94;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #c7d1d8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #b9c9d3;
+            color: white;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        @media(max-width:600px) {
+
+            form,
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Employee Attendance Management</h1>
+    <div class="container">
+        <form id="employeeForm">
+            <input type="text" id="empName" placeholder="Employee Name" required>
+            <input type="text" id="empId" placeholder="Employee ID" required>
+            <input type="text" id="empDept" placeholder="Department" required>
+            <button type="submit">Add Employee</button>
+        </form>
+
+        <div class="filters">
+            <select id="filterDept">
+                <option value="">Filter by Department</option>
+            </select>
+            <select id="filterStatus">
+                <option value="">Filter by Status</option>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+            </select>
+            <button onclick="sortByName()">Sort by Name</button>
+            <button onclick="sortByAttendance()">Sort by Attendance</button>
+        </div>
+
+        <table id="empTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>ID</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        let employees = JSON.parse(localStorage.getItem("employees") || "[]");
+        const tableBody = document.querySelector("#empTable tbody");
+        const deptFilter = document.getElementById("filterDept");
+        const statusFilter = document.getElementById("filterStatus");
+
+        document.getElementById("employeeForm").addEventListener("submit", e => {
+            e.preventDefault();
+            const name = empName.value.trim();
+            const id = empId.value.trim();
+            const dept = empDept.value.trim();
+            if (name && id && dept) {
+                employees.push({ name, id, dept, status: "Absent", attendanceCount: 0 });
+                localStorage.setItem("employees", JSON.stringify(employees));
+                empName.value = empId.value = empDept.value = "";
+                renderTable();
+            }
+        });
+
+        function renderTable() {
+            tableBody.innerHTML = "";
+            let filtered = employees.filter(emp => {
+                return (!deptFilter.value || emp.dept === deptFilter.value) &&
+                    (!statusFilter.value || emp.status === statusFilter.value);
+            });
+            filtered.forEach((emp, i) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+      <td>${emp.name}</td>
+      <td>${emp.id}</td>
+      <td>${emp.dept}</td>
+      <td>${emp.status}</td>
+      <td>
+        <button onclick="markAttendance(${i},'Present')">Present</button>
+        <button onclick="markAttendance(${i},'Absent')">Absent</button>
+      </td>`;
+                tableBody.appendChild(tr);
+            });
+            const depts = [...new Set(employees.map(e => e.dept))];
+            deptFilter.innerHTML = '<option value="">Filter by Department</option>' + depts.map(d => <option>${d}</option>).join('');
+        }
+
+        function markAttendance(index, status) {
+            employees[index].status = status;
+            if (status === "Present") employees[index].attendanceCount++;
+            localStorage.setItem("employees", JSON.stringify(employees));
+            renderTable();
+        }
+
+        function sortByName() {
+            employees.sort((a, b) => a.name.localeCompare(b.name));
+            renderTable();
+        }
+        function sortByAttendance() {
+            employees.sort((a, b) => b.attendanceCount - a.attendanceCount);
+            renderTable();
+        }
+
+        deptFilter.onchange = statusFilter.onchange = renderTable;
+        renderTable();
+    </script>
+</body>
+
+</html>

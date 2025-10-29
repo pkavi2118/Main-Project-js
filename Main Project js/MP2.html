@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Response Logger</title>
+  <link rel="stylesheet" href="MP2.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #c7f075;
+    }
+
+    #result {
+      margin-top: 15px;
+      background: #b3ee80;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    pre {
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>API Response Logger</h2>
+    <button id="fetchBtn">Fetch Users</button>
+
+    <div id="result">
+      <h4>Response / Error Log:</h4>
+      <pre id="logOutput"></pre>
+    </div>
+  </div>
+
+  <script>
+    const apiURL = "https://jsonplaceholder.typicode.com/users"; // Sample API
+
+    document.getElementById("fetchBtn").addEventListener("click", async () => {
+      const logOutput = document.getElementById("logOutput");
+      logOutput.textContent = "Fetching data...";
+
+      try {
+        const response = await fetch(apiURL);
+
+        // Simulate API failure test
+        if (!response.ok) {
+          throw new Error("API request failed with status: " + response.status);
+        }
+
+        const data = await response.json();
+
+        // ✅ Log success response in LocalStorage
+        localStorage.setItem("lastSuccessResponse", JSON.stringify(data, null, 2));
+
+        // Display on screen
+        logOutput.textContent = "✅ Successful API Response:\n\n" + JSON.stringify(data, null, 2);
+
+      } catch (error) {
+        // ❌ Log error in LocalStorage
+        const errorInfo = {
+          message: error.message,
+          time: new Date().toLocaleString()
+        };
+
+        localStorage.setItem("lastErrorResponse", JSON.stringify(errorInfo, null, 2));
+
+        // Display error
+        logOutput.textContent = "❌ API Error:\n\n" + JSON.stringify(errorInfo, null, 2);
+      }
+    });
+  </script>
+  <script src="MP2.js"></script>
+  <script src="MP2.json"></script>
+</body>
+</html>
